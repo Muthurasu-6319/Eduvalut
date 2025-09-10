@@ -1,0 +1,209 @@
+import puppeteer from "puppeteer";
+import { Student, Certificate, Mark } from "@shared/schema";
+
+export async function generateStudentResume(
+  student: Student,
+  certificates: Certificate[],
+  marks: Mark[]
+): Promise<Buffer> {
+  try {
+    const browser = await puppeteer.launch({ headless: true });
+    const page = await browser.newPage();
+
+    const resumeHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                line-height: 1.6;
+                margin: 0;
+                padding: 20px;
+                color: #333;
+            }
+            .header {
+                text-align: center;
+                border-bottom: 2px solid #3b82f6;
+                padding-bottom: 20px;
+                margin-bottom: 30px;
+            }
+            .name {
+                font-size: 28px;
+                font-weight: bold;
+                color: #3b82f6;
+                margin-bottom: 5px;
+            }
+            .contact {
+                font-size: 14px;
+                color: #666;
+            }
+            .section {
+                margin-bottom: 25px;
+            }
+            .section-title {
+                font-size: 18px;
+                font-weight: bold;
+                color: #3b82f6;
+                border-bottom: 1px solid #3b82f6;
+                padding-bottom: 5px;
+                margin-bottom: 15px;
+            }
+            .skills {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .skill {
+                background-color: #3b82f6;
+                color: white;
+                padding: 5px 10px;
+                border-radius: 15px;
+                font-size: 12px;
+            }
+            .certificate {
+                margin-bottom: 10px;
+            }
+            .certificate-title {
+                font-weight: bold;
+                color: #333;
+            }
+            .certificate-issuer {
+                color: #666;
+                font-size: 14px;
+            }
+            .marks-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .mark-item {
+                background-color: #f8f9fa;
+                padding: 10px;
+                border-radius: 5px;
+            }
+            .rating {
+                text-align: center;
+                font-size: 24px;
+                color: #3b82f6;
+                font-weight: bold;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <div class="name">${student.firstName} ${student.lastName}</div>
+            <div class="contact">
+                Department: ${student.department} | Year: ${student.year}
+                ${student.phone ? ` | Phone: ${student.phone}` : ""}
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Star Rating</div>
+            <div class="rating">${student.starPoints}/5.0 ⭐</div>
+        </div>
+
+        ${student.bio ? `
+        <div class="section">
+            <div class="section-title">About</div>
+            <p>${student.bio}</p>
+        </div>
+        ` : ""}
+
+        <div class="section">
+            <div class="section-title">Academic Performance</div>
+            <p><strong>CGPA:</strong> ${student.cgpa || "N/A"}/10.0</p>
+            <p><strong>Attendance:</strong> ${student.attendance || "N/A"}%</p>
+        </div>
+
+        ${student.skills && student.skills.length > 0 ? `
+        <div class="section">
+            <div class="section-title">Skills</div>
+            <div class="skills">
+                ${student.skills.map(skill => `<div class="skill">${skill}</div>`).join("")}
+            </div>
+        </div>
+        ` : ""}
+
+        ${marks.length > 0 ? `
+        <div class="section">
+            <div class="section-title">Subject Performance</div>
+            <div class="marks-grid">
+                ${marks.slice(0, 6).map(mark => `
+                    <div class="mark-item">
+                        <strong>${mark.subject}</strong><br>
+                        ${mark.marks}/${mark.maxMarks}
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+        ` : ""}
+
+        ${certificates.length > 0 ? `
+        <div class="section">
+            <div class="section-title">Certifications</div>
+            ${certificates.filter(cert => cert.status === "approved").map(cert => `
+                <div class="certificate">
+                    <div class="certificate-title">${cert.title}</div>
+                    <div class="certificate-issuer">${cert.issuer} • ${new Date(cert.issueDate).getFullYear()}</div>
+                </div>
+            `).join("")}
+        </div>
+        ` : ""}
+
+        <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #666;">
+            Generated by Smart Student Hub | ${new Date().toLocaleDateString()}
+        </div>
+    </body>
+    </html>
+    `;
+
+    await page.setContent(resumeHTML);
+    const pdf = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: { top: "20px", bottom: "20px", left: "20px", right: "20px" }
+    });
+
+    await browser.close();
+    return Buffer.from(pdf);
+  } catch (error) {
+    console.error("PDF generation error:", error);
+    throw new Error("Failed to generate resume PDF");
+  }
+}
+
+export async function generateNAACReport(): Promise<Buffer> {
+  // Implement NAAC report generation
+  const browser = await puppeteer.launch({ headless: true });
+  const page = await browser.newPage();
+  
+  const reportHTML = `
+  <!DOCTYPE html>
+  <html>
+  <head>
+      <style>
+          body { font-family: Arial, sans-serif; padding: 20px; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .title { font-size: 24px; font-weight: bold; color: #3b82f6; }
+      </style>
+  </head>
+  <body>
+      <div class="header">
+          <div class="title">NAAC Assessment Report</div>
+          <p>Smart Student Hub - Academic Performance Analysis</p>
+      </div>
+      <p>Generated on: ${new Date().toLocaleDateString()}</p>
+      <!-- Add more NAAC-specific content here -->
+  </body>
+  </html>
+  `;
+  
+  await page.setContent(reportHTML);
+  const pdf = await page.pdf({ format: "A4" });
+  await browser.close();
+  
+  return Buffer.from(pdf);
+}
