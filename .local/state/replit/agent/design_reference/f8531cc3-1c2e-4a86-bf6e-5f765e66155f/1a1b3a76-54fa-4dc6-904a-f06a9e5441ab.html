@@ -1,0 +1,1246 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Student Hub - Educational Management Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    chart: {
+                        "1": "var(--chart-1)",
+                        "2": "var(--chart-2)",
+                        "3": "var(--chart-3)",
+                        "4": "var(--chart-4)",
+                        "5": "var(--chart-5)",
+                    }
+                },
+                fontFamily: {
+                    sans: ["Inter", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --radius: 0.5rem;
+            --chart-1: hsl(12 76% 61%);
+            --chart-2: hsl(173 58% 39%);
+            --chart-3: hsl(197 37% 24%);
+            --chart-4: hsl(43 74% 66%);
+            --chart-5: hsl(27 87% 67%);
+        }
+
+        .dark {
+            --background: hsl(222.2 84% 4.9%);
+            --foreground: hsl(210 40% 98%);
+            --card: hsl(222.2 84% 4.9%);
+            --card-foreground: hsl(210 40% 98%);
+            --popover: hsl(222.2 84% 4.9%);
+            --popover-foreground: hsl(210 40% 98%);
+            --primary: hsl(217.2 91.2% 59.8%);
+            --primary-foreground: hsl(222.2 84% 4.9%);
+            --secondary: hsl(217.2 32.6% 17.5%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(217.2 32.6% 17.5%);
+            --muted-foreground: hsl(215 20.2% 65.1%);
+            --accent: hsl(217.2 32.6% 17.5%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 62.8% 30.6%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(217.2 32.6% 17.5%);
+            --input: hsl(217.2 32.6% 17.5%);
+            --ring: hsl(224.3 76.3% 94.1%);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: AppLayout -->
+    <div class="min-h-screen bg-background">
+        <!-- Authentication Modal (Initially Hidden) -->
+        <!-- @COMPONENT: AuthModal [modal for login/register] -->
+        <div id="authModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" data-mock="true">
+            <div class="bg-card rounded-lg shadow-xl w-full max-w-md p-6 m-4">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold text-foreground">Welcome to Smart Student Hub</h2>
+                    <button class="text-muted-foreground hover:text-foreground" onclick="closeAuthModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <form class="space-y-4" data-implementation="Should validate credentials via JWT auth API">
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Email</label>
+                            <input type="email" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="student@university.edu" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Password</label>
+                            <input type="password" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="••••••••" data-mock="true">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-2 rounded border-border">
+                                <span class="text-sm text-muted-foreground">Remember me</span>
+                            </label>
+                            <a href="#" class="text-sm text-primary hover:underline">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors" data-event="click:handleLogin">
+                            Sign In
+                        </button>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <span class="text-sm text-muted-foreground">Don't have an account? </span>
+                        <button onclick="showRegisterForm()" class="text-sm text-primary hover:underline">Register</button>
+                    </div>
+                </div>
+
+                <!-- Register Form (Hidden by default) -->
+                <div id="registerForm" class="hidden">
+                    <form class="space-y-4" data-implementation="Should create new student account and auto-create profile">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">First Name</label>
+                                <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="John" data-mock="true">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Last Name</label>
+                                <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Doe" data-mock="true">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Email</label>
+                            <input type="email" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="john.doe@university.edu" data-mock="true">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Department</label>
+                                <select class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" data-mock="true">
+                                    <option>Computer Science</option>
+                                    <option>Electronics</option>
+                                    <option>Mechanical</option>
+                                    <option>Civil</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Year</label>
+                                <select class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" data-mock="true">
+                                    <option>1st Year</option>
+                                    <option>2nd Year</option>
+                                    <option>3rd Year</option>
+                                    <option>4th Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Password</label>
+                            <input type="password" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="••••••••" data-mock="true">
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors" data-event="click:handleRegister">
+                            Create Account
+                        </button>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <span class="text-sm text-muted-foreground">Already have an account? </span>
+                        <button onclick="showLoginForm()" class="text-sm text-primary hover:underline">Sign In</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AuthModal -->
+
+        <!-- Main Application Layout -->
+        <div id="appContent" class="flex h-screen">
+            <!-- Sidebar Navigation -->
+            <!-- @COMPONENT: Sidebar [collapsible navigation with role-based menu items] -->
+            <div class="w-64 bg-card border-r border-border flex flex-col">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-primary-foreground"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-semibold text-foreground">Smart Student Hub</h1>
+                            <p class="text-xs text-muted-foreground" data-bind="user.role">Student Portal</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <nav class="flex-1 p-4">
+                    <div class="space-y-2">
+                        <a href="#" onclick="showView('dashboard')" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-accent text-accent-foreground">
+                            <i class="fas fa-tachometer-alt w-5"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="#" onclick="showView('profile')" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                            <i class="fas fa-user w-5"></i>
+                            <span>Profile</span>
+                        </a>
+                        <a href="#" onclick="showView('certificates')" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                            <i class="fas fa-certificate w-5"></i>
+                            <span>Certificates</span>
+                        </a>
+                        <a href="#" onclick="showView('portfolio')" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                            <i class="fas fa-globe w-5"></i>
+                            <span>Portfolio</span>
+                        </a>
+                        <a href="#" onclick="showView('search')" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                            <i class="fas fa-search w-5"></i>
+                            <span>Student Search</span>
+                        </a>
+                        
+                        <!-- Admin Section (role-based visibility) -->
+                        <div class="pt-4 mt-4 border-t border-border" data-role="admin">
+                            <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Administration</p>
+                            <a href="#" onclick="showView('admin')" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                                <i class="fas fa-shield-alt w-5"></i>
+                                <span>Admin Panel</span>
+                            </a>
+                            <a href="#" onclick="showView('analytics')" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                                <i class="fas fa-chart-bar w-5"></i>
+                                <span>Analytics</span>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+                
+                <div class="p-4 border-t border-border">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <!-- Profile photo placeholder -->
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                            <span class="text-xs font-medium text-primary-foreground" data-bind="user.initials">JD</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-foreground truncate" data-bind="user.name">John Doe</p>
+                            <p class="text-xs text-muted-foreground truncate" data-bind="user.email">john@university.edu</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="w-full flex items-center justify-center space-x-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors" data-event="click:handleLogout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Sidebar -->
+
+            <!-- Main Content Area -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <!-- Top Header -->
+                <!-- @COMPONENT: TopHeader [breadcrumbs, notifications, user menu] -->
+                <header class="bg-card border-b border-border px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <h2 class="text-xl font-semibold text-foreground" id="pageTitle">Student Dashboard</h2>
+                            <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+                                <span>Computer Science</span>
+                                <span>•</span>
+                                <span>3rd Year</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <!-- Notifications -->
+                            <button class="relative p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent">
+                                <i class="fas fa-bell"></i>
+                                <span class="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground text-xs rounded-full flex items-center justify-center">3</span>
+                            </button>
+                            
+                            <!-- Chatbot Toggle -->
+                            <button onclick="toggleChatbot()" class="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent">
+                                <i class="fas fa-comments"></i>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+                <!-- @END_COMPONENT: TopHeader -->
+
+                <!-- Main Content Views -->
+                <main class="flex-1 overflow-y-auto bg-background">
+                    <!-- Student Dashboard View -->
+                    <!-- @COMPONENT: StudentDashboard [main dashboard with stats, charts, and quick actions] -->
+                    <div id="dashboardView" class="p-6">
+                        <!-- Star Rating & Overview Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                            <!-- Star Rating Card -->
+                            <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                <div class="text-3xl font-bold text-primary mb-2" data-bind="student.starPoints">4.2</div>
+                                <div class="flex justify-center mb-2">
+                                    <!-- @MAP: Array(5).fill(0).map((_, i) => ( -->
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                                <p class="text-sm text-muted-foreground">Star Rating</p>
+                            </div>
+
+                            <!-- Attendance Card -->
+                            <div class="bg-card rounded-lg border border-border p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-sm font-medium text-muted-foreground">Attendance</h3>
+                                    <i class="fas fa-calendar-check text-primary"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-foreground mb-1" data-bind="student.attendance">87%</div>
+                                <p class="text-xs text-muted-foreground">This Semester</p>
+                            </div>
+
+                            <!-- GPA Card -->
+                            <div class="bg-card rounded-lg border border-border p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-sm font-medium text-muted-foreground">CGPA</h3>
+                                    <i class="fas fa-chart-line text-primary"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-foreground mb-1" data-bind="student.cgpa">8.4</div>
+                                <p class="text-xs text-muted-foreground">Out of 10</p>
+                            </div>
+
+                            <!-- Certificates Card -->
+                            <div class="bg-card rounded-lg border border-border p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-sm font-medium text-muted-foreground">Certificates</h3>
+                                    <i class="fas fa-certificate text-primary"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-foreground mb-1" data-bind="student.certificateCount">12</div>
+                                <p class="text-xs text-muted-foreground">Verified</p>
+                            </div>
+                        </div>
+
+                        <!-- Charts Section -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                            <!-- Attendance Chart -->
+                            <div class="bg-card rounded-lg border border-border p-6">
+                                <h3 class="text-lg font-semibold text-foreground mb-4">Attendance Trend</h3>
+                                <div class="h-64">
+                                    <canvas id="attendanceChart" data-implementation="Use Chart.js to render attendance data over time"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Marks Chart -->
+                            <div class="bg-card rounded-lg border border-border p-6">
+                                <h3 class="text-lg font-semibold text-foreground mb-4">Subject-wise Performance</h3>
+                                <div class="h-64">
+                                    <canvas id="marksChart" data-implementation="Use Chart.js to render subject-wise marks"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activities & Quick Actions -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Recent Certificates -->
+                            <div class="lg:col-span-2 bg-card rounded-lg border border-border p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-foreground">Recent Certificates</h3>
+                                    <button onclick="showView('certificates')" class="text-sm text-primary hover:underline">View All</button>
+                                </div>
+                                <div class="space-y-3">
+                                    <!-- @MAP: recentCertificates.map(cert => ( -->
+                                    <div class="flex items-center space-x-4 p-3 bg-muted rounded-lg" data-mock="true">
+                                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-certificate text-primary-foreground"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium text-foreground">Python Programming Certification</p>
+                                            <p class="text-sm text-muted-foreground">Coursera • Approved</p>
+                                        </div>
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Verified</span>
+                                    </div>
+                                    <div class="flex items-center space-x-4 p-3 bg-muted rounded-lg" data-mock="true">
+                                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-certificate text-primary-foreground"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium text-foreground">Data Structures & Algorithms</p>
+                                            <p class="text-sm text-muted-foreground">LeetCode • Pending</p>
+                                        </div>
+                                        <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Pending</span>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="bg-card rounded-lg border border-border p-6">
+                                <h3 class="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
+                                <div class="space-y-3">
+                                    <button onclick="generateResume()" class="w-full flex items-center space-x-3 px-4 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors" data-event="click:generateResume">
+                                        <i class="fas fa-file-pdf"></i>
+                                        <span>Download Resume</span>
+                                    </button>
+                                    <button onclick="showView('certificates')" class="w-full flex items-center space-x-3 px-4 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors">
+                                        <i class="fas fa-upload"></i>
+                                        <span>Upload Certificate</span>
+                                    </button>
+                                    <button onclick="viewPortfolio()" class="w-full flex items-center space-x-3 px-4 py-3 bg-accent text-accent-foreground rounded-lg hover:bg-accent/80 transition-colors" data-event="click:viewPortfolio">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        <span>View Portfolio</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: StudentDashboard -->
+
+                    <!-- Profile Management View -->
+                    <!-- @COMPONENT: ProfileView [editable profile form with personal info, skills, bio] -->
+                    <div id="profileView" class="p-6 hidden">
+                        <div class="max-w-4xl mx-auto">
+                            <div class="bg-card rounded-lg border border-border p-6 mb-6">
+                                <h2 class="text-2xl font-semibold text-foreground mb-6">Profile Information</h2>
+                                
+                                <form class="space-y-6" data-implementation="Should update student profile via API">
+                                    <div class="flex items-center space-x-6 mb-6">
+                                        <!-- Profile Image preview of student -->
+                                        <div class="w-24 h-24 bg-primary rounded-full flex items-center justify-center">
+                                            <i class="fas fa-user text-3xl text-primary-foreground"></i>
+                                        </div>
+                                        <div>
+                                            <button type="button" class="bg-secondary text-secondary-foreground px-4 py-2 rounded-md hover:bg-secondary/80 transition-colors">
+                                                Change Photo
+                                            </button>
+                                            <p class="text-sm text-muted-foreground mt-1">JPG, PNG up to 2MB</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-sm font-medium text-foreground mb-2">First Name</label>
+                                            <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" value="John" data-bind="student.firstName">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-foreground mb-2">Last Name</label>
+                                            <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" value="Doe" data-bind="student.lastName">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-foreground mb-2">Email</label>
+                                            <input type="email" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" value="john.doe@university.edu" data-bind="student.email" readonly>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-foreground mb-2">Phone</label>
+                                            <input type="tel" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" value="+1 (555) 123-4567" data-bind="student.phone">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-foreground mb-2">Department</label>
+                                            <select class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" data-bind="student.department">
+                                                <option>Computer Science</option>
+                                                <option>Electronics</option>
+                                                <option>Mechanical</option>
+                                                <option>Civil</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-foreground mb-2">Year</label>
+                                            <select class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" data-bind="student.year">
+                                                <option>1st Year</option>
+                                                <option>2nd Year</option>
+                                                <option selected>3rd Year</option>
+                                                <option>4th Year</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-foreground mb-2">Bio</label>
+                                        <textarea rows="4" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Tell us about yourself..." data-bind="student.bio">Passionate computer science student with interests in machine learning, web development, and open source contributions. Looking to apply theoretical knowledge in real-world projects.</textarea>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-foreground mb-2">Skills</label>
+                                        <div class="flex flex-wrap gap-2 mb-3" data-implementation="Should allow adding/removing skills dynamically">
+                                            <!-- @MAP: student.skills.map(skill => ( -->
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm flex items-center space-x-2" data-mock="true">
+                                                <span>JavaScript</span>
+                                                <button type="button" class="text-primary-foreground/80 hover:text-primary-foreground">
+                                                    <i class="fas fa-times text-xs"></i>
+                                                </button>
+                                            </span>
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm flex items-center space-x-2" data-mock="true">
+                                                <span>React</span>
+                                                <button type="button" class="text-primary-foreground/80 hover:text-primary-foreground">
+                                                    <i class="fas fa-times text-xs"></i>
+                                                </button>
+                                            </span>
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm flex items-center space-x-2" data-mock="true">
+                                                <span>Python</span>
+                                                <button type="button" class="text-primary-foreground/80 hover:text-primary-foreground">
+                                                    <i class="fas fa-times text-xs"></i>
+                                                </button>
+                                            </span>
+                                            <!-- @END_MAP )) -->
+                                        </div>
+                                        <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Add a skill and press Enter">
+                                    </div>
+
+                                    <div class="flex justify-end">
+                                        <button type="submit" class="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90 transition-colors" data-event="click:updateProfile">
+                                            Save Changes
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: ProfileView -->
+
+                    <!-- Certificates Management View -->
+                    <!-- @COMPONENT: CertificatesView [upload, manage, and view certificate status] -->
+                    <div id="certificatesView" class="p-6 hidden">
+                        <div class="max-w-6xl mx-auto">
+                            <div class="flex items-center justify-between mb-6">
+                                <h2 class="text-2xl font-semibold text-foreground">Certificates</h2>
+                                <button onclick="openUploadModal()" class="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors flex items-center space-x-2">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Upload Certificate</span>
+                                </button>
+                            </div>
+
+                            <!-- Certificate Stats -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-green-600 mb-1">8</div>
+                                    <p class="text-sm text-muted-foreground">Approved</p>
+                                </div>
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-yellow-600 mb-1">3</div>
+                                    <p class="text-sm text-muted-foreground">Pending</p>
+                                </div>
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-red-600 mb-1">1</div>
+                                    <p class="text-sm text-muted-foreground">Rejected</p>
+                                </div>
+                            </div>
+
+                            <!-- Certificates List -->
+                            <div class="bg-card rounded-lg border border-border">
+                                <div class="p-6">
+                                    <div class="space-y-4">
+                                        <!-- @MAP: certificates.map(cert => ( -->
+                                        <div class="flex items-center justify-between p-4 border border-border rounded-lg" data-mock="true">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-certificate text-primary-foreground"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="font-medium text-foreground">AWS Cloud Practitioner</h3>
+                                                    <p class="text-sm text-muted-foreground">Amazon Web Services • Uploaded 2 days ago</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-4">
+                                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Approved</span>
+                                                <button class="text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-download"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-between p-4 border border-border rounded-lg" data-mock="true">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-certificate text-primary-foreground"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="font-medium text-foreground">Machine Learning Specialization</h3>
+                                                    <p class="text-sm text-muted-foreground">Coursera • Uploaded 1 week ago</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-4">
+                                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">Pending</span>
+                                                <button class="text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-download"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: CertificatesView -->
+
+                    <!-- Portfolio View -->
+                    <!-- @COMPONENT: PortfolioView [preview of public portfolio page] -->
+                    <div id="portfolioView" class="p-6 hidden">
+                        <div class="max-w-4xl mx-auto">
+                            <div class="flex items-center justify-between mb-6">
+                                <h2 class="text-2xl font-semibold text-foreground">Portfolio Preview</h2>
+                                <div class="flex space-x-3">
+                                    <button onclick="copyPortfolioLink()" class="bg-secondary text-secondary-foreground px-4 py-2 rounded-md hover:bg-secondary/80 transition-colors flex items-center space-x-2">
+                                        <i class="fas fa-copy"></i>
+                                        <span>Copy Link</span>
+                                    </button>
+                                    <button onclick="openPortfolioPublic()" class="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors flex items-center space-x-2">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        <span>View Public</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Portfolio Preview -->
+                            <div class="bg-card rounded-lg border border-border overflow-hidden">
+                                <!-- Hero Section -->
+                                <div class="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8">
+                                    <div class="flex items-center space-x-6">
+                                        <!-- Student photo with outdoor campus background -->
+                                        <div class="w-24 h-24 bg-primary-foreground/20 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-user text-3xl"></i>
+                                        </div>
+                                        <div>
+                                            <h1 class="text-3xl font-bold" data-bind="student.fullName">John Doe</h1>
+                                            <p class="text-xl opacity-90" data-bind="student.department">Computer Science Engineering</p>
+                                            <p class="opacity-75" data-bind="student.university">University of Technology</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-8 space-y-8">
+                                    <!-- About Section -->
+                                    <section>
+                                        <h2 class="text-xl font-semibold text-foreground mb-4">About</h2>
+                                        <p class="text-muted-foreground leading-relaxed" data-bind="student.bio">
+                                            Passionate computer science student with interests in machine learning, web development, 
+                                            and open source contributions. Looking to apply theoretical knowledge in real-world projects 
+                                            and contribute to innovative technology solutions.
+                                        </p>
+                                    </section>
+
+                                    <!-- Education Section -->
+                                    <section>
+                                        <h2 class="text-xl font-semibold text-foreground mb-4">Education</h2>
+                                        <div class="bg-muted rounded-lg p-4">
+                                            <h3 class="font-medium text-foreground">Bachelor of Technology in Computer Science</h3>
+                                            <p class="text-sm text-muted-foreground">University of Technology • 2021 - 2025</p>
+                                            <p class="text-sm mt-2">CGPA: <span class="font-medium" data-bind="student.cgpa">8.4/10</span></p>
+                                        </div>
+                                    </section>
+
+                                    <!-- Skills Section -->
+                                    <section>
+                                        <h2 class="text-xl font-semibold text-foreground mb-4">Skills</h2>
+                                        <div class="flex flex-wrap gap-2">
+                                            <!-- @MAP: student.skills.map(skill => ( -->
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm" data-mock="true">JavaScript</span>
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm" data-mock="true">React</span>
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm" data-mock="true">Python</span>
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm" data-mock="true">Machine Learning</span>
+                                            <span class="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm" data-mock="true">Node.js</span>
+                                            <!-- @END_MAP )) -->
+                                        </div>
+                                    </section>
+
+                                    <!-- Certificates Section -->
+                                    <section>
+                                        <h2 class="text-xl font-semibold text-foreground mb-4">Certificates</h2>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <!-- @MAP: approvedCertificates.map(cert => ( -->
+                                            <div class="bg-muted rounded-lg p-4" data-mock="true">
+                                                <h3 class="font-medium text-foreground">AWS Cloud Practitioner</h3>
+                                                <p class="text-sm text-muted-foreground">Amazon Web Services</p>
+                                            </div>
+                                            <div class="bg-muted rounded-lg p-4" data-mock="true">
+                                                <h3 class="font-medium text-foreground">Python Programming</h3>
+                                                <p class="text-sm text-muted-foreground">Coursera</p>
+                                            </div>
+                                            <!-- @END_MAP )) -->
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: PortfolioView -->
+
+                    <!-- Student Search View -->
+                    <!-- @COMPONENT: StudentSearchView [search other students with basic info] -->
+                    <div id="searchView" class="p-6 hidden">
+                        <div class="max-w-4xl mx-auto">
+                            <h2 class="text-2xl font-semibold text-foreground mb-6">Student Directory</h2>
+                            
+                            <!-- Search Bar -->
+                            <div class="bg-card rounded-lg border border-border p-6 mb-6">
+                                <div class="flex space-x-4">
+                                    <div class="flex-1">
+                                        <input type="text" placeholder="Search students by name, department, or year..." class="w-full px-4 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" data-implementation="Should search students via API">
+                                    </div>
+                                    <select class="px-4 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                                        <option>All Departments</option>
+                                        <option>Computer Science</option>
+                                        <option>Electronics</option>
+                                        <option>Mechanical</option>
+                                        <option>Civil</option>
+                                    </select>
+                                    <button class="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90 transition-colors">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Search Results -->
+                            <div class="bg-card rounded-lg border border-border">
+                                <div class="p-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        <!-- @MAP: searchResults.map(student => ( -->
+                                        <div class="p-4 border border-border rounded-lg hover:bg-muted transition-colors cursor-pointer" data-mock="true" onclick="viewStudentProfile('student1')">
+                                            <div class="flex items-center space-x-3 mb-3">
+                                                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                                                    <span class="text-sm font-medium text-primary-foreground">AS</span>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <h3 class="font-medium text-foreground truncate">Alice Smith</h3>
+                                                    <p class="text-sm text-muted-foreground truncate">Computer Science</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between text-sm">
+                                                <span class="text-muted-foreground">2nd Year</span>
+                                                <div class="flex items-center space-x-1">
+                                                    <span class="text-yellow-400">★</span>
+                                                    <span class="font-medium">4.1</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="p-4 border border-border rounded-lg hover:bg-muted transition-colors cursor-pointer" data-mock="true" onclick="viewStudentProfile('student2')">
+                                            <div class="flex items-center space-x-3 mb-3">
+                                                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                                                    <span class="text-sm font-medium text-primary-foreground">BJ</span>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <h3 class="font-medium text-foreground truncate">Bob Johnson</h3>
+                                                    <p class="text-sm text-muted-foreground truncate">Electronics</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between text-sm">
+                                                <span class="text-muted-foreground">3rd Year</span>
+                                                <div class="flex items-center space-x-1">
+                                                    <span class="text-yellow-400">★</span>
+                                                    <span class="font-medium">3.8</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: StudentSearchView -->
+
+                    <!-- Admin Panel View -->
+                    <!-- @COMPONENT: AdminPanelView [certificate approval, analytics, reports] -->
+                    <div id="adminView" class="p-6 hidden" data-role="admin">
+                        <div class="max-w-6xl mx-auto">
+                            <h2 class="text-2xl font-semibold text-foreground mb-6">Admin Dashboard</h2>
+                            
+                            <!-- Admin Stats -->
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-foreground mb-1">1,247</div>
+                                    <p class="text-sm text-muted-foreground">Total Students</p>
+                                </div>
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-yellow-600 mb-1">23</div>
+                                    <p class="text-sm text-muted-foreground">Pending Approvals</p>
+                                </div>
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-green-600 mb-1">892</div>
+                                    <p class="text-sm text-muted-foreground">Approved Certificates</p>
+                                </div>
+                                <div class="bg-card rounded-lg border border-border p-6 text-center">
+                                    <div class="text-2xl font-bold text-primary mb-1">4.2</div>
+                                    <p class="text-sm text-muted-foreground">Avg Star Rating</p>
+                                </div>
+                            </div>
+
+                            <!-- Pending Certificates -->
+                            <div class="bg-card rounded-lg border border-border mb-8">
+                                <div class="p-6 border-b border-border">
+                                    <h3 class="text-lg font-semibold text-foreground">Pending Certificate Approvals</h3>
+                                </div>
+                                <div class="p-6">
+                                    <div class="space-y-4">
+                                        <!-- @MAP: pendingCertificates.map(cert => ( -->
+                                        <div class="flex items-center justify-between p-4 border border-border rounded-lg" data-mock="true">
+                                            <div class="flex items-center space-x-4">
+                                                <div class="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-certificate text-primary-foreground"></i>
+                                                </div>
+                                                <div>
+                                                    <h4 class="font-medium text-foreground">React Developer Certification</h4>
+                                                    <p class="text-sm text-muted-foreground">Submitted by: Sarah Wilson • Electronics Dept</p>
+                                                    <p class="text-xs text-muted-foreground">Uploaded 2 hours ago</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-3">
+                                                <button class="text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="bg-green-100 text-green-700 px-3 py-1 rounded-md hover:bg-green-200 transition-colors" data-event="click:approveCertificate">
+                                                    Approve
+                                                </button>
+                                                <button class="bg-red-100 text-red-700 px-3 py-1 rounded-md hover:bg-red-200 transition-colors" data-event="click:rejectCertificate">
+                                                    Reject
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reports Section -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="bg-card rounded-lg border border-border p-6">
+                                    <h3 class="text-lg font-semibold text-foreground mb-4">Generate Reports</h3>
+                                    <div class="space-y-3">
+                                        <button class="w-full flex items-center space-x-3 px-4 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors" data-event="click:generateNAACReport">
+                                            <i class="fas fa-file-pdf"></i>
+                                            <span>NAAC Report (PDF)</span>
+                                        </button>
+                                        <button class="w-full flex items-center space-x-3 px-4 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors" data-event="click:generateNIRFReport">
+                                            <i class="fas fa-file-excel"></i>
+                                            <span>NIRF Report (Excel)</span>
+                                        </button>
+                                        <button class="w-full flex items-center space-x-3 px-4 py-3 bg-accent text-accent-foreground rounded-lg hover:bg-accent/80 transition-colors" data-event="click:generateCustomReport">
+                                            <i class="fas fa-chart-bar"></i>
+                                            <span>Custom Analytics</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-card rounded-lg border border-border p-6">
+                                    <h3 class="text-lg font-semibold text-foreground mb-4">Top Performers</h3>
+                                    <div class="space-y-3">
+                                        <!-- @MAP: topStudents.map((student, index) => ( -->
+                                        <div class="flex items-center space-x-3" data-mock="true">
+                                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                                <span class="text-sm font-medium text-primary-foreground">1</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="font-medium text-foreground">Michael Chen</p>
+                                                <p class="text-sm text-muted-foreground">Computer Science • 4th Year</p>
+                                            </div>
+                                            <div class="flex items-center space-x-1">
+                                                <span class="text-yellow-400">★</span>
+                                                <span class="font-medium">4.9</span>
+                                            </div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AdminPanelView -->
+                </main>
+            </div>
+        </div>
+
+        <!-- Chatbot Panel -->
+        <!-- @COMPONENT: ChatbotPanel [collapsible AI chatbot interface] -->
+        <div id="chatbotPanel" class="fixed bottom-4 right-4 w-80 bg-card border border-border rounded-lg shadow-xl hidden" data-implementation="Should connect to backend /chat API">
+            <div class="p-4 border-b border-border">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-foreground">AI Assistant</h3>
+                    <button onclick="toggleChatbot()" class="text-muted-foreground hover:text-foreground">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="h-80 overflow-y-auto p-4 space-y-3" id="chatMessages">
+                <div class="flex items-start space-x-2">
+                    <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-xs text-primary-foreground"></i>
+                    </div>
+                    <div class="bg-muted rounded-lg p-3 max-w-xs">
+                        <p class="text-sm text-foreground">Hello! I'm your AI assistant. How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-border">
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="Type your message..." class="flex-1 px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm">
+                    <button onclick="sendMessage()" class="bg-primary text-primary-foreground px-3 py-2 rounded-md hover:bg-primary/90 transition-colors">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ChatbotPanel -->
+
+        <!-- Certificate Upload Modal -->
+        <!-- @COMPONENT: CertificateUploadModal [file upload with metadata form] -->
+        <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-card rounded-lg shadow-xl w-full max-w-md p-6 m-4">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-foreground">Upload Certificate</h2>
+                    <button onclick="closeUploadModal()" class="text-muted-foreground hover:text-foreground">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form class="space-y-4" data-implementation="Should upload file and create pending certificate record">
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Certificate Title</label>
+                        <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="e.g., AWS Cloud Practitioner">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Issuing Organization</label>
+                        <input type="text" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring" placeholder="e.g., Amazon Web Services">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Issue Date</label>
+                        <input type="date" class="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Certificate File</label>
+                        <div class="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                            <i class="fas fa-upload text-2xl text-muted-foreground mb-2"></i>
+                            <p class="text-sm text-muted-foreground">Drag and drop your certificate or click to browse</p>
+                            <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors" data-event="click:uploadCertificate">
+                        Upload Certificate
+                    </button>
+                </form>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CertificateUploadModal -->
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <script>
+        // TODO: Implement proper state management, API integration, and business logic
+        
+        (function() {
+            // Application State
+            let currentView = 'dashboard';
+            let currentUser = null;
+            let isAuthenticated = false;
+
+            // Initialize application
+            function initApp() {
+                // Check authentication state
+                const token = localStorage.getItem('authToken');
+                if (token) {
+                    isAuthenticated = true;
+                    showMainApp();
+                    initializeCharts();
+                } else {
+                    showAuthModal();
+                }
+            }
+
+            // Authentication functions
+            window.showAuthModal = function() {
+                document.getElementById('authModal').classList.remove('hidden');
+            };
+
+            window.closeAuthModal = function() {
+                document.getElementById('authModal').classList.add('hidden');
+            };
+
+            window.showLoginForm = function() {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+            };
+
+            window.showRegisterForm = function() {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+            };
+
+            window.handleLogin = function(event) {
+                event.preventDefault();
+                // TODO: Implement JWT authentication
+                localStorage.setItem('authToken', 'mock-jwt-token');
+                closeAuthModal();
+                showMainApp();
+                initializeCharts();
+            };
+
+            window.handleRegister = function(event) {
+                event.preventDefault();
+                // TODO: Implement user registration
+                localStorage.setItem('authToken', 'mock-jwt-token');
+                closeAuthModal();
+                showMainApp();
+                initializeCharts();
+            };
+
+            window.handleLogout = function() {
+                localStorage.removeItem('authToken');
+                location.reload();
+            };
+
+            function showMainApp() {
+                document.getElementById('appContent').style.display = 'block';
+            }
+
+            // View management
+            window.showView = function(viewName) {
+                // Hide all views
+                const views = ['dashboardView', 'profileView', 'certificatesView', 'portfolioView', 'searchView', 'adminView'];
+                views.forEach(view => {
+                    document.getElementById(view).classList.add('hidden');
+                });
+
+                // Show selected view
+                document.getElementById(viewName + 'View').classList.remove('hidden');
+                
+                // Update page title
+                const titles = {
+                    dashboard: 'Student Dashboard',
+                    profile: 'Profile Management',
+                    certificates: 'Certificates',
+                    portfolio: 'Portfolio Preview',
+                    search: 'Student Directory',
+                    admin: 'Admin Panel'
+                };
+                document.getElementById('pageTitle').textContent = titles[viewName];
+
+                // Update navigation active state
+                document.querySelectorAll('nav a').forEach(link => {
+                    link.classList.remove('bg-accent', 'text-accent-foreground');
+                    link.classList.add('text-muted-foreground', 'hover:bg-accent', 'hover:text-accent-foreground');
+                });
+                
+                currentView = viewName;
+            };
+
+            // Chatbot functions
+            window.toggleChatbot = function() {
+                const panel = document.getElementById('chatbotPanel');
+                panel.classList.toggle('hidden');
+            };
+
+            window.sendMessage = function() {
+                const input = document.getElementById('chatInput');
+                const message = input.value.trim();
+                if (!message) return;
+
+                // Add user message
+                addChatMessage(message, 'user');
+                input.value = '';
+
+                // TODO: Send to backend API and get AI response
+                setTimeout(() => {
+                    addChatMessage('I understand your question. Let me help you with that...', 'bot');
+                }, 1000);
+            };
+
+            function addChatMessage(message, sender) {
+                const messagesContainer = document.getElementById('chatMessages');
+                const messageDiv = document.createElement('div');
+                
+                if (sender === 'user') {
+                    messageDiv.innerHTML = `
+                        <div class="flex items-start space-x-2 justify-end">
+                            <div class="bg-primary text-primary-foreground rounded-lg p-3 max-w-xs">
+                                <p class="text-sm">${message}</p>
+                            </div>
+                            <div class="w-6 h-6 bg-secondary rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-xs"></i>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="flex items-start space-x-2">
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-robot text-xs text-primary-foreground"></i>
+                            </div>
+                            <div class="bg-muted rounded-lg p-3 max-w-xs">
+                                <p class="text-sm text-foreground">${message}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            // Modal functions
+            window.openUploadModal = function() {
+                document.getElementById('uploadModal').classList.remove('hidden');
+            };
+
+            window.closeUploadModal = function() {
+                document.getElementById('uploadModal').classList.add('hidden');
+            };
+
+            // Chart initialization
+            function initializeCharts() {
+                // Attendance Chart
+                const attendanceCtx = document.getElementById('attendanceChart');
+                if (attendanceCtx) {
+                    new Chart(attendanceCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                            datasets: [{
+                                label: 'Attendance %',
+                                data: [85, 88, 82, 90, 87, 89],
+                                borderColor: 'hsl(221.2 83.2% 53.3%)',
+                                backgroundColor: 'hsla(221.2, 83.2%, 53.3%, 0.1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Marks Chart
+                const marksCtx = document.getElementById('marksChart');
+                if (marksCtx) {
+                    new Chart(marksCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Math', 'Physics', 'Programming', 'Database', 'Networks'],
+                            datasets: [{
+                                label: 'Marks',
+                                data: [85, 78, 92, 88, 81],
+                                backgroundColor: [
+                                    'hsl(12 76% 61%)',
+                                    'hsl(173 58% 39%)',
+                                    'hsl(197 37% 24%)',
+                                    'hsl(43 74% 66%)',
+                                    'hsl(27 87% 67%)'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Other functions
+            window.generateResume = function() {
+                // TODO: Call backend API to generate PDF resume
+                alert('Resume generation started. You will receive an email when ready.');
+            };
+
+            window.viewPortfolio = function() {
+                // TODO: Open public portfolio in new tab
+                window.open('/portfolio/john-doe', '_blank');
+            };
+
+            window.copyPortfolioLink = function() {
+                navigator.clipboard.writeText(window.location.origin + '/portfolio/john-doe');
+                alert('Portfolio link copied to clipboard!');
+            };
+
+            window.openPortfolioPublic = function() {
+                window.open('/portfolio/john-doe', '_blank');
+            };
+
+            // Initialize app when DOM is loaded
+            document.addEventListener('DOMContentLoaded', initApp);
+
+            // Handle chat input Enter key
+            document.addEventListener('keypress', function(e) {
+                if (e.target.id === 'chatInput' && e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
