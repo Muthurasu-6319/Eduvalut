@@ -1,0 +1,97 @@
+You are an expert MERN stack architect.  
+Generate a **Smart Student Hub** full-stack project (MongoDB, Express, React, Node) with the following features:
+
+---
+
+### Tech Stack
+- **Frontend**: React (Vite) + Tailwind + shadcn/ui.
+- **Backend**: Node.js + Express + MongoDB (Mongoose).
+- **Auth**: JWT-based authentication with roles (student, faculty, admin).
+- **Email**: Nodemailer with `createTransport()` (not createTransporter).
+- **File Storage**: Local/S3 placeholder.
+- **Resume**: Puppeteer/pdfkit.
+- **AI Chatbot**: OpenAI API proxy.
+- **Reports**: PDF/Excel export.
+
+---
+
+### Student Dashboard (Frontend)
+- Profile section: name, email, dept, year, contact, bio, skills.
+- Attendance & Marks: chart visualizations (bar/line).
+- Certificates: show verified certificates.
+- Upload new activities/certificates (UI → backend API).
+- Star Points: 0–5 star rating computed from marks, attendance, certs.
+- Resume: button → download PDF.
+- Portfolio Website: public sharable site (`/portfolio/:studentId`) with:
+  - Hero (name, dept, photo)
+  - About
+  - Education/Marks
+  - Skills
+  - Projects
+  - Certificates (approved only)
+  - Achievements
+
+---
+
+### Admin Dashboard (Frontend)
+- Pending Certificates list with Approve/Reject.
+- Analytics:
+  - Student performance charts.
+  - Attendance distribution.
+  - Top achievers leaderboard.
+- Reports export buttons (PDF/Excel).
+- Student Search (basic info + starPoints only).
+
+---
+
+### Chatbot (Frontend)
+- Panel integrated in student dashboard.
+- Send/receive messages with AI (connects to backend `/chat`).
+
+---
+
+### Backend APIs
+- **Auth**
+  - `POST /auth/register` (student signup → auto create profile)
+  - `POST /auth/login`
+- **Students**
+  - `GET /students/:id` (full if self/admin, partial if another student)
+  - `GET /students/search?q=` (returns only name, dept, year, starPoints)
+  - `POST /students/:id/certificates` (upload → pending)
+  - `POST /students/:id/resume` (generate PDF)
+  - `GET /portfolio/:studentId` (public portfolio JSON)
+- **Admin**
+  - `GET /admin/cert-approve?token=xxx` (certificate approval link)
+  - `GET /admin/reports/naac` (generate report)
+  - `GET /admin/reports/nirf`
+- **Integrations**
+  - `POST /integrations/lms/import`
+  - `POST /integrations/erp/sync`
+- **Chatbot**
+  - `POST /chat` → forwards messages to OpenAI API.
+
+---
+
+### Certificates Workflow
+1. Student uploads cert → status = pending.
+2. Backend sends email to admin using `nodemailer.createTransport()`:
+   ```js
+   import nodemailer from "nodemailer";
+
+   const transporter = nodemailer.createTransport({
+     service: "gmail",
+     auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+   });
+
+   export const sendApprovalMail = async (to, subject, html) => {
+     try {
+       await transporter.sendMail({
+         from: `"Smart Student Hub" <${process.env.EMAIL_USER}>`,
+         to,
+         subject,
+         html,
+       });
+     } catch (err) {
+       console.error("Email error:", err);
+     }
+   };
